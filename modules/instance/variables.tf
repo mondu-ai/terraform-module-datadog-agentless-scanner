@@ -44,6 +44,12 @@ variable "vpc_security_group_ids" {
   default     = null
 }
 
+variable "vpc_default_security" {
+  description = "If true, create a default security group allowing all outbound traffic"
+  type        = bool
+  default     = true
+}
+
 variable "iam_instance_profile" {
   description = "IAM Instance Profile to launch the instance with. Specified as the name of the Instance Profile"
   type        = string

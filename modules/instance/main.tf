@@ -10,7 +10,7 @@ resource "aws_launch_template" "launch_template" {
   image_id               = var.instance_image_id
   instance_type          = var.instance_type
   user_data              = base64encode(var.user_data)
-  vpc_security_group_ids = coalescelist(var.vpc_security_group_ids, [aws_security_group.default_scanner_security_group.id])
+  vpc_security_group_ids = var.vpc_default_security ? coalescelist(var.vpc_security_group_ids, [aws_security_group.default_scanner_security_group[0].id]) : var.vpc_security_group_ids
   key_name               = var.key_name
 
   block_device_mappings {
@@ -53,6 +53,8 @@ resource "aws_launch_template" "launch_template" {
 }
 
 resource "aws_security_group" "default_scanner_security_group" {
+  count       = var.vpc_default_security ? 1 : 0
+
   name_prefix = "datadog-agentless-scanner-sg"
   vpc_id      = var.vpc_id
   description = "Datadog Agentless Scanner default security group"
@@ -111,9 +113,5 @@ resource "aws_autoscaling_group" "asg" {
       value               = tag.value
       propagate_at_launch = false # tagging is handled by the launch template, here we only tag the ASG itself
     }
-  }
-
-  lifecycle {
-    replace_triggered_by = [aws_security_group.default_scanner_security_group]
   }
 }
